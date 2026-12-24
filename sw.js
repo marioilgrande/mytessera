@@ -1,5 +1,5 @@
 /* a ogni modifica dell'app questa versione deve cambiare: e' cosi' che i telefoni la rilevano */
-const C='tessere-24.12.2026-19:40',F=['./','bwip.js','zxing-reader.js','zxing-wasm.js','manifest.webmanifest','icon-192.png','icon-180.png'];
+const C='tessere-24.12.2026-19:42',F=['./','bwip.js','zxing-reader.js','zxing-wasm.js','manifest.webmanifest','icon-192.png','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data==='attiva')skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tessere-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));

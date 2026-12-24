@@ -2,14 +2,15 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Le mie tessere</title>
 <meta name="claude:search" content="Portafoglio di tessere fedeltà dei supermercati e dei negozi. Si scansiona il codice a barre o il QR con fotocamera, foto o screenshot, si dà un nome, la scheda prende il colore del negozio, e in cassa si mostra il codice a tutto schermo. Importa più screenshot insieme, ad esempio da un'altra app. Schede colorate su fondo giallo. Loyalty card wallet, barcode wallet.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tessere"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffd21f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c1806" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex">
 <script>navigator.storage?.persist?.()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1c1806);--ink:light-dark(#17130a,#fff4c9);--panel:light-dark(#fffaf0,#2b2510);--btn:light-dark(#17130a,#ffd21f);--onbtn:light-dark(#ffd21f,#17130a);--line:light-dark(#17130a33,#fff4c940);--red:light-dark(#c4231a,#ff8a7d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:800}h2{font-size:24px;line-height:1.15;font-weight:800}
@@ -48,7 +49,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header h1{fle
 <div id="grid"></div>
 <section id="empty" hidden>
 <svg class="big" viewBox="0 0 300 190" aria-hidden="true"><g transform="rotate(-9 150 100)"><rect x="42" y="30" width="200" height="126" rx="14" fill="#0a62d0"/></g><g transform="rotate(5 150 100)"><rect x="52" y="38" width="200" height="126" rx="14" fill="#0003"/><rect x="52" y="32" width="200" height="126" rx="14" fill="#e0352b"/><path d="M52 92h200v44H52z" fill="#fff"/><path d="M72 99v30M80 99v30M91 99v30M97 99v30M112 99v30M119 99v30M133 99v30M140 99v30M151 99v30M165 99v30M171 99v30M186 99v30M193 99v30M207 99v30M214 99v30M228 99v30" stroke="#17130a" stroke-width="4"/><rect x="70" y="48" width="86" height="14" rx="7" fill="#ffd21f"/></g></svg>
-<h2>Aggiungi la prima tessera</h2><p>Scegli il negozio e scansiona, oppure importa gli screenshot delle tessere che hai già in Klarna.</p><div class="chips" id="chips"></div></section>
+<h2>Aggiungi la prima tessera</h2><p>Scegli il negozio e scansiona, oppure importa gli screenshot delle tessere che hai già in Klarna.</p><div class="chips" id="chips"></div><p style="margin:26px auto 10px">Hai già un backup?</p><button class="alt" id="hasB">Ripristina un backup</button></section>
 <p id="none" hidden>Nessuna tessera con questo nome.</p>
 </main>
 <div id="bar"><button id="scanB"><svg class="i" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 9v6M11 9v6M14 9v6M17 9v6"/></svg>Scansiona</button><button class="alt" id="impB">Importa foto</button></div>
@@ -104,7 +105,7 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 
 <dialog id="menu" aria-labelledby="mname"><div class="in"><div class="top"><h2 id="mname" style="margin:0;font-size:24px">Importa e backup</h2><button class="ico" data-x aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <h2>Da Klarna</h2><ol><li>In Klarna apri una tessera, con il codice ben visibile.</li><li>Fai uno screenshot, poi ripeti per le altre.</li><li>Tocca qui sotto e selezionali tutti insieme.</li></ol><div class="row"><button id="kB">Scegli gli screenshot</button></div>
-<h2>Backup</h2><p>Copia il testo e conservalo nelle note. Per ripristinare, incollalo qui e tocca Ripristina.</p><label for="bk">Testo del backup</label><textarea class="f" id="bk" rows="5" spellcheck="false"></textarea><div class="row"><button id="cpB">Copia backup</button><button class="alt" id="rsB">Ripristina</button></div><p id="bmsg" role="status" class="msg" hidden></p></div></dialog>
+<h2 id="bkh">Backup</h2><p>Copia il testo e conservalo nelle note. Per ripristinare, incollalo qui sotto e tocca Ripristina.</p><label for="bk">Testo del backup</label><textarea class="f" id="bk" rows="5" spellcheck="false"></textarea><div class="row"><button id="cpB">Copia backup</button><button class="alt" id="rsB">Ripristina</button></div><p id="bmsg" role="status" class="msg" hidden></p></div></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button>Annulla</button></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" multiple hidden>
 
@@ -234,11 +235,16 @@ function toast(m,undo){untoast();const t=$('toast');t.firstChild.textContent=m;c
 
 /* backup */
 $('menuB').onclick=()=>{$('bk').value=cards.length?JSON.stringify({tessere:cards.map(clean)}):'';$('bmsg').hidden=true;$('menu').showModal()};
+$('hasB').onclick=()=>{$('menuB').click();$('bkh').scrollIntoView();$('bk').focus()};
 const bm=t=>{$('bmsg').hidden=false;$('bmsg').textContent=t};
 $('cpB').onclick=async()=>{if(!cards.length)return bm('Non ci sono ancora tessere da copiare.');const t=JSON.stringify({tessere:cards.map(clean)});$('bk').value=t;try{await navigator.clipboard.writeText(t);bm('Backup copiato.')}catch(e){$('bk').select();bm('Testo selezionato: copialo a mano.')}};
-$('rsB').onclick=()=>{let l;try{l=JSON.parse($('bk').value).tessere;if(!Array.isArray(l))throw 0}catch(e){return bm('Questo testo non è un backup valido.')}
+$('rsB').onclick=()=>{let l;try{const t=$('bk').value.replace(/[\u201c\u201d\u201e]/g,'"');l=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)).tessere;if(!Array.isArray(l))throw 0}catch(e){return bm('Questo testo non è un backup valido.')}
  let n=0;for(const x of l){if(!x||!FMT[x.format]||typeof x.code!=='string'||typeof x.name!=='string'||cards.some(c=>c.code===x.code&&c.format===x.format&&c.name===x.name))continue;const c={...clean(x),color:safe(x.color),note:String(x.note||''),id:'t'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,6)};cards.push(c);pend[c.id]=1}
  keep();push();render();bm(n===1?'Ripristinata una tessera.':'Ripristinate '+n+' tessere.')};
+
+/* niente zoom con due dita */
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 
 /* un aggiornamento della pagina non perde la tessera in corso */
 const hot=window.claude?.hot;hot?.snapshot?.(()=>$('edit').open&&draft&&!queue.length?{d:{...draft,name:$('fn').value,note:$('fo').value,fav:$('fv').checked,color:col}}:{});
@@ -257,7 +263,7 @@ html{overscroll-behavior-y:contain}
 <div id="ptr" aria-hidden="true"><div><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg><span></span></div></div>
 <script>{
 /* aggiornamenti: avviso quando c'è una versione nuova, e controllo trascinando in basso */
-const VER='24.12.2026 19:40',box=document.getElementById('upd'),ptr=document.getElementById('ptr'),say=t=>ptr.querySelector('span').textContent=t;
+const VER='24.12.2026 19:42',box=document.getElementById('upd'),ptr=document.getElementById('ptr'),say=t=>ptr.querySelector('span').textContent=t;
 const v=document.createElement('p');v.id='ver';v.textContent='Versione '+VER+'. Per cercare aggiornamenti trascina in basso l\'elenco delle tessere.';document.querySelector('#menu .in').append(v);
 let reg=null,asked=false;
 const ready=()=>{box.hidden=!(reg?.waiting&&navigator.serviceWorker.controller)};
