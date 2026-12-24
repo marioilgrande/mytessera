@@ -111,7 +111,7 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 <script src="bwip.js"></script><script src="zxing-reader.js"></script><script src="zxing-wasm.js"></script>
 <script>{
 const $=i=>document.getElementById(i),KEY='tessere.v1';
-const SHOPS={'Il Gigante':'#0d2460','MediaWorld':'#df0000','Risparmio Casa':'#00479b','Esselunga':'#003e7e','Coop':'#e2001a','Conad':'#d9121f','Carrefour':'#0e5aa7','Lidl':'#0050aa','Eurospin':'#004b93','Penny':'#cd1414','Pam':'#d6001c','Bennet':'#d2001f','Iper':'#e30613','Despar':'#00843d','Unes':'#c8102e','MD':'#ffd500','Tigotà':'#009cad','Acqua & Sapone':'#0077c8','Unieuro':'#f26a1b','Euronics':'#004a99','IKEA':'#0058a3','Decathlon':'#3643ba','OBI':'#f57c00','Leroy Merlin':'#5fa800','Feltrinelli':'#c8102e','Farmacia':'#00843d'};
+const SHOPS={'Il Gigante':'#00589e','MediaWorld':'#e22019','Risparmio Casa':'#004295','Esselunga':'#003e7e','Coop':'#e2001a','Conad':'#ed182e','Carrefour':'#0e5aa7','Lidl':'#0050aa','Eurospin':'#004b93','Penny':'#cd1414','Pam':'#d6001c','Bennet':'#e21413','Iper':'#e30613','Despar':'#00843d','Unes':'#c8102e','MD':'#ffd500','Tigotà':'#009cad','Acqua & Sapone':'#0077c8','Unieuro':'#f26a1b','Euronics':'#004a99','IKEA':'#0057a4','Decathlon':'#3643bb','OBI':'#f57c00','Leroy Merlin':'#5fa800','Feltrinelli':'#c8102e','Farmacia':'#00843d','King Sport':'#242021','Arcaplanet':'#fdd347','Camicissima':'#0000ff','La Prealpina':'#4f9d32','LaTua! Card':'#ffffff','OVS':'#231f20','Autogrill':'#cf0f00','Conbipel':'#f6f4e0','Flunch':'#ed1c25','Panorama':'#0165ae','PAYBACK':'#355baa','UniClub':'#0055a0'};
 /* riconosce anche "Media World", "gigante", "Lidl Plus" */
 const bare=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').replace(/^(il|la)(?=gigante|feltrinelli)/,'').replace(/^mediaword$/,'mediaworld');
 const KEYS=Object.keys(SHOPS).map(k=>[bare(k),SHOPS[k]]);
@@ -237,7 +237,7 @@ $('menuB').onclick=()=>{$('bk').value=cards.length?JSON.stringify({tessere:cards
 const bm=t=>{$('bmsg').hidden=false;$('bmsg').textContent=t};
 $('cpB').onclick=async()=>{if(!cards.length)return bm('Non ci sono ancora tessere da copiare.');const t=JSON.stringify({tessere:cards.map(clean)});$('bk').value=t;try{await navigator.clipboard.writeText(t);bm('Backup copiato.')}catch(e){$('bk').select();bm('Testo selezionato: copialo a mano.')}};
 $('rsB').onclick=()=>{let l;try{l=JSON.parse($('bk').value).tessere;if(!Array.isArray(l))throw 0}catch(e){return bm('Questo testo non è un backup valido.')}
- let n=0;for(const x of l){if(!x||!FMT[x.format]||typeof x.code!=='string'||typeof x.name!=='string'||cards.some(c=>c.code===x.code&&c.format===x.format))continue;const c={...clean(x),color:safe(x.color),note:String(x.note||''),id:'t'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,6)};cards.push(c);pend[c.id]=1}
+ let n=0;for(const x of l){if(!x||!FMT[x.format]||typeof x.code!=='string'||typeof x.name!=='string'||cards.some(c=>c.code===x.code&&c.format===x.format&&c.name===x.name))continue;const c={...clean(x),color:safe(x.color),note:String(x.note||''),id:'t'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,6)};cards.push(c);pend[c.id]=1}
  keep();push();render();bm(n===1?'Ripristinata una tessera.':'Ripristinate '+n+' tessere.')};
 
 /* un aggiornamento della pagina non perde la tessera in corso */

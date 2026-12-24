@@ -12,4 +12,4 @@ App web installabile per tenere le tessere fedeltà e mostrarne il codice in cas
 | `bwip.js` | Disegna i codici (bwip-js 4.5.1) |
 | `zxing-reader.js`, `zxing-wasm.js` | Leggono i codici da fotocamera e foto (zxing-wasm 2.2.4) |
 | `manifest.webmanifest`, `icon-*.png` | Nome e icona sulla schermata Home |
-| `sw.js` | Uso offline. A ogni modifica cambia il numero in `tessere-2` |
+| `sw.js` | Uso offline. A ogni modifica cambia il numero in `tessere-3` |
