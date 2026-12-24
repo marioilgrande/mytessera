@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Le mie tessere</title>
+<meta name="claude:search" content="Portafoglio di tessere fedeltà dei supermercati e dei negozi. Si scansiona il codice a barre o il QR con fotocamera, foto o screenshot, si dà un nome, la scheda prende il colore del negozio, e in cassa si mostra il codice a tutto schermo. Importa più screenshot insieme, ad esempio da un'altra app. Schede colorate su fondo giallo. Loyalty card wallet, barcode wallet.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tessere"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffd21f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c1806" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex">
+<script>navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1c1806);--ink:light-dark(#17130a,#fff4c9);--panel:light-dark(#fffaf0,#2b2510);--btn:light-dark(#17130a,#ffd21f);--onbtn:light-dark(#ffd21f,#17130a);--line:light-dark(#17130a33,#fff4c940);--red:light-dark(#c4231a,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:800}h2{font-size:24px;line-height:1.15;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--btn);color:var(--onbtn);display:inline-flex;gap:10px;align-items:center;justify-content:center}
+button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button.ico{width:48px;padding:0;background:none;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0a62d0;outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header h1{flex:1}
+.logo{width:46px;height:46px;flex:none}
+#q{width:100%;min-height:48px;border:0;border-radius:14px;padding:0 16px;background:var(--panel);margin-bottom:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;padding:0;aspect-ratio:1.45;border-radius:16px;overflow:hidden;text-align:left;box-shadow:0 3px 0 #0003}
+.card:active{transform:translateY(2px)}
+.card b{padding:12px 14px;font-size:20px;line-height:1.1;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card i{display:block;background:#fff;height:36%;padding:7px 14px;overflow:hidden}
+.card i svg{width:100%;height:100%;display:block}
+.card .st{position:absolute;right:10px;bottom:calc(36% + 8px);width:18px;height:18px;fill:currentColor}
+#empty{text-align:center;padding-top:2vh}#empty svg.big{width:min(300px,74vw);display:block;margin:0 auto 18px}
+#empty p{max-width:34ch;margin:8px auto 20px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.chips button{min-height:44px;padding:8px 16px}
+#bar{position:fixed;inset:auto 0 0;padding:26px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;background:linear-gradient(transparent,var(--bg) 34%);pointer-events:none}
+#bar button{pointer-events:auto;min-height:56px;flex:1;max-width:300px}
+#bar .alt{background:var(--bg)}
+</style>
+<main class="wrap">
+<header><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect y="8" x="3" width="42" height="32" rx="6" fill="#e0352b"/><path d="M3 23h42v13H3z" fill="#fff"/><path d="M9 25v9M13 25v9M18 25v9M21 25v9M27 25v9M31 25v9M34 25v9M39 25v9" stroke="#17130a" stroke-width="2"/></svg>
+<h1>Le mie tessere</h1><button class="ico" id="menuB" aria-label="Importa e backup"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button></header>
+<input id="q" type="search" placeholder="Cerca un negozio" aria-label="Cerca un negozio" hidden>
+<div id="grid"></div>
+<section id="empty" hidden>
+<svg class="big" viewBox="0 0 300 190" aria-hidden="true"><g transform="rotate(-9 150 100)"><rect x="42" y="30" width="200" height="126" rx="14" fill="#0a62d0"/></g><g transform="rotate(5 150 100)"><rect x="52" y="38" width="200" height="126" rx="14" fill="#0003"/><rect x="52" y="32" width="200" height="126" rx="14" fill="#e0352b"/><path d="M52 92h200v44H52z" fill="#fff"/><path d="M72 99v30M80 99v30M91 99v30M97 99v30M112 99v30M119 99v30M133 99v30M140 99v30M151 99v30M165 99v30M171 99v30M186 99v30M193 99v30M207 99v30M214 99v30M228 99v30" stroke="#17130a" stroke-width="4"/><rect x="70" y="48" width="86" height="14" rx="7" fill="#ffd21f"/></g></svg>
+<h2>Aggiungi la prima tessera</h2><p>Scegli il negozio e scansiona, oppure importa gli screenshot delle tessere che hai già in Klarna.</p><div class="chips" id="chips"></div></section>
+<p id="none" hidden>Nessuna tessera con questo nome.</p>
+</main>
+<div id="bar"><button id="scanB"><svg class="i" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 9v6M11 9v6M14 9v6M17 9v6"/></svg>Scansiona</button><button class="alt" id="impB">Importa foto</button></div>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--panel);color:var(--ink);overflow-y:auto}
+dialog .in{max-width:560px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}.top h2{flex:1}
+label{display:block;font-weight:700;margin:16px 0 6px}
+.f{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:light-dark(#fff,#1c1806)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.row button{flex:1 1 140px}
+.msg{padding:12px 14px;border-radius:12px;background:light-dark(#ffe98f,#4a3d08);margin-top:12px}
+#pay{background:#fff;color:#17130a}#pay .in{min-height:100%;display:flex;flex-direction:column;max-width:760px}
+#code{flex:1;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0;min-height:220px}#code svg{flex:none}
+#code svg{display:block;width:100%}#code.l svg{height:min(34vh,240px)}#code.q svg{width:min(100%,56vh,420px)}
+#code.p svg{height:auto;max-height:56vh}
+#code.rot{min-height:64vh}#code.rot svg{width:62vh;height:min(66vw,300px);transform:rotate(90deg);max-width:none}
+#num{font-size:24px;font-weight:700;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#pnote{text-align:center;margin-top:6px}#tip{text-align:center;color:#5c574a;font-size:14px;margin-top:10px}
+#pay .top{margin:-12px -16px 0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px 18px}
+#scan{background:#17130a;color:#fff4c9}#scan button{background:#ffd21f;color:#17130a}#scan .alt,#scan .ico{background:none;color:#fff4c9}#scan .alt{box-shadow:inset 0 0 0 2px #fff4c9}
+#view{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:58vh;width:100%}
+#view video{width:100%;height:100%;object-fit:cover}#view::after{content:"";position:absolute;inset:28% 8%;border:4px solid #ffd21f;border-radius:16px}
+#scan .msg{background:#4a3d08}
+#prev{background:#fff;color:#17130a;border-radius:16px;padding:14px;text-align:center;min-height:96px;display:grid;place-items:center}
+#prev svg{width:100%;height:80px}#prev.q svg{height:150px}#prev.p svg{height:80px}
+#chk{font-size:14px;margin-top:8px;min-height:1.4em}
+#shot{max-width:100%;max-height:240px;display:block;margin:0 auto 14px;border-radius:12px}
+#sw{display:flex;flex-wrap:wrap;gap:8px}#sw button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%}#sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--ink)}
+.ck{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;margin:10px 0 0}.ck input{width:24px;height:24px;accent-color:#e0352b}
+.del{color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red)!important}
+#menu ol{padding-left:22px;margin:8px 0 0}#menu li{margin:4px 0}#menu h2{margin:26px 0 6px;font-size:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;border:0;background:#17130a;color:#fff4c9;border-radius:14px;padding:8px 8px 8px 18px;align-items:center;gap:12px;min-height:56px}
+#toast:popover-open{display:flex}#toast span{flex:1}#toast button{background:#ffd21f;color:#17130a;min-height:44px}
+</style>
+
+<dialog id="pay" aria-labelledby="pname"><div class="in"><div class="top" id="ptop"><h2 id="pname"></h2><button class="ico" id="editB" aria-label="Modifica"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button><button class="ico" data-x aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="code"></div><p id="num"></p><p id="pnote"></p><p id="tip">Alza al massimo la luminosità dello schermo.</p><div class="row"><button class="alt" id="rotB" style="color:#17130a;box-shadow:inset 0 0 0 2px #17130a">Ruota e ingrandisci</button></div></div></dialog>
+
+<dialog id="scan" aria-labelledby="sname"><div class="in"><div class="top"><h2 id="sname">Scansiona</h2><button class="ico" data-x aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="view"><video id="vid" playsinline muted></video></div><p class="msg" id="smsg" role="status"></p>
+<div class="row"><button id="shootB">Scatta una foto</button><button class="alt" id="pickB">Scegli dalla galleria</button><button class="alt" id="typeB">Scrivi il numero</button></div></div></dialog>
+
+<dialog id="edit" aria-labelledby="ename"><form class="in" id="form"><div class="top"><h2 id="ename">Nuova tessera</h2><button type="button" class="ico" data-x aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<img id="shot" alt="Immagine importata" hidden><div id="prev"></div><p id="chk" role="status"></p>
+<label for="fn">Negozio</label><input class="f" id="fn" list="shops" required maxlength="40" autocomplete="off" placeholder="Es. Il Gigante"><datalist id="shops"></datalist>
+<label for="fc">Numero della tessera</label><input class="f" id="fc" required maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="ff">Tipo di codice</label><select class="f" id="ff"></select>
+<label id="cl">Colore</label><div id="sw" role="group" aria-labelledby="cl"></div>
+<label for="fo">Nota (facoltativa)</label><input class="f" id="fo" maxlength="80" autocomplete="off" placeholder="Es. intestata a mia moglie">
+<label class="ck"><input type="checkbox" id="fv">Tieni in cima</label>
+<div class="row"><button id="saveB">Salva tessera</button><button type="button" class="alt" id="skipB" hidden>Salta</button><button type="button" class="alt del" id="delB" hidden>Elimina</button></div></form></dialog>
+
+<dialog id="menu" aria-labelledby="mname"><div class="in"><div class="top"><h2 id="mname" style="margin:0;font-size:24px">Importa e backup</h2><button class="ico" data-x aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<h2>Da Klarna</h2><ol><li>In Klarna apri una tessera, con il codice ben visibile.</li><li>Fai uno screenshot, poi ripeti per le altre.</li><li>Tocca qui sotto e selezionali tutti insieme.</li></ol><div class="row"><button id="kB">Scegli gli screenshot</button></div>
+<h2>Backup</h2><p>Copia il testo e conservalo nelle note. Per ripristinare, incollalo qui e tocca Ripristina.</p><label for="bk">Testo del backup</label><textarea class="f" id="bk" rows="5" spellcheck="false"></textarea><div class="row"><button id="cpB">Copia backup</button><button class="alt" id="rsB">Ripristina</button></div><p id="bmsg" role="status" class="msg" hidden></p></div></dialog>
+<div id="toast" popover="manual" role="status"><span></span><button>Annulla</button></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" multiple hidden>
+
+<script src="bwip.js"></script><script src="zxing-reader.js"></script><script src="zxing-wasm.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='tessere.v1';
+const SHOPS={'Il Gigante':'#0d2460','MediaWorld':'#df0000','Risparmio Casa':'#00479b','Esselunga':'#003e7e','Coop':'#e2001a','Conad':'#d9121f','Carrefour':'#0e5aa7','Lidl':'#0050aa','Eurospin':'#004b93','Penny':'#cd1414','Pam':'#d6001c','Bennet':'#d2001f','Iper':'#e30613','Despar':'#00843d','Unes':'#c8102e','MD':'#ffd500','Tigotà':'#009cad','Acqua & Sapone':'#0077c8','Unieuro':'#f26a1b','Euronics':'#004a99','IKEA':'#0058a3','Decathlon':'#3643ba','OBI':'#f57c00','Leroy Merlin':'#5fa800','Feltrinelli':'#c8102e','Farmacia':'#00843d'};
+/* riconosce anche "Media World", "gigante", "Lidl Plus" */
+const bare=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').replace(/^(il|la)(?=gigante|feltrinelli)/,'').replace(/^mediaword$/,'mediaworld');
+const KEYS=Object.keys(SHOPS).map(k=>[bare(k),SHOPS[k]]);
+const COL=['#d42a20','#8f1230','#0b7a75','#0a55b8','#1d7a35','#e86a10','#f5c400','#c2267e','#5b3aa8','#1f1f24'];
+/* nome mostrato, tipo per disegnarlo, forma: l lineare, q quadrato, p largo */
+const FMT={'EAN-13':['EAN-13','ean13','l'],'EAN-8':['EAN-8','ean8','l'],'Code128':['Code 128','code128','l'],'Code39':['Code 39','code39','l'],'Code93':['Code 93','code93','l'],'ITF':['ITF (2 di 5)','interleaved2of5','l'],'Codabar':['Codabar','rationalizedCodabar','l'],'UPC-A':['UPC-A','upca','l'],'UPC-E':['UPC-E','upce','l'],'QRCode':['QR code','qrcode','q'],'DataMatrix':['Data Matrix','datamatrix','q'],'Aztec':['Aztec','azteccode','q'],'PDF417':['PDF417','pdf417','p']};
+let cards=[],pend={},cur=null,draft=null,queue=[],qn=0,preset='',col=null,remote=null,stream=null;
+
+/* codici */
+function opts(c){
+ let t=c.code,o={bcid:FMT[c.format][1],scale:3,paddingwidth:10,paddingheight:2,backgroundcolor:'FFFFFF'};
+ if(FMT[c.format][2]==='l')o.height=18;else o.paddingwidth=o.paddingheight=4;
+ if(c.format==='Code93')o.includecheck=true;
+ if(c.format==='Codabar'&&!/^[A-D].*[A-D]$/i.test(t))t='A'+t+'A';
+ if(c.gs1&&c.format==='Code128'){t='^FNC1'+t.replace(/\x1d/g,'^FNC1');o.parsefnc=true}
+ o.text=t;return o}
+function svg(c){let s=bwipjs.toSVG(opts(c));return FMT[c.format][2]==='l'?s.replace('<svg ','<svg preserveAspectRatio="none" '):s}
+function draw(el,c){try{el.innerHTML=svg(c);el.className=FMT[c.format][2];return true}catch(e){el.textContent=c.code?'Questo numero non è valido per il tipo di codice scelto.':'Qui apparirà il codice.';el.className='';return false}}
+const ean=(s,n)=>new RegExp('^\\d{'+n+'}$').test(s)&&(10-[...s.slice(0,-1)].reverse().reduce((a,d,i)=>a+d*(i%2?1:3),0)%10)%10==s.at(-1);
+const guess=s=>ean(s,13)?'EAN-13':ean(s,8)?'EAN-8':ean(s,12)?'UPC-A':'Code128';
+let ready;
+function engine(){return ready??=(async()=>{const b=Uint8Array.from(atob(ZXWASM),c=>c.charCodeAt(0));await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:b.buffer},fireImmediately:true})})().catch(e=>{ready=null;throw e})}
+async function read(img,max=8){await engine();const r=await ZXingWASM.readBarcodes(img,{formats:Object.keys(FMT),tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,textMode:'Plain',maxNumberOfSymbols:max});
+ return r.filter(x=>x.isValid&&x.text&&FMT[x.format]).map(x=>{const c={code:x.text,format:x.format};if(x.contentType==='GS1')c.gs1=true;return c})}
+async function readFile(f){const u=URL.createObjectURL(f),im=new Image();im.src=u;let out=[];
+ try{await im.decode();const L=Math.max(im.naturalWidth,im.naturalHeight);
+  for(const m of [2200,1200,3600]){if(m>2200&&L<=2200)continue;const k=Math.min(1,m/L),cv=document.createElement('canvas');cv.width=im.naturalWidth*k;cv.height=im.naturalHeight*k;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,cv.width,cv.height);out=await read(x.getImageData(0,0,cv.width,cv.height));if(out.length)break}
+ }catch(e){console.error(e)}
+ const seen={};return{url:u,codes:out.filter(c=>!seen[c.format+c.code]&&(seen[c.format+c.code]=1))}}
+let vt;function verify(c){clearTimeout(vt);$('chk').textContent='';if(!draw($('prev'),c))return;
+ vt=setTimeout(async()=>{try{const cv=document.createElement('canvas');bwipjs.toCanvas(cv,opts(c));const r=await read(cv.getContext('2d').getImageData(0,0,cv.width,cv.height),1);if(draft!==c)return;
+  const n=s=>c.format==='Codabar'?s.replace(/[A-D]/gi,''):s,ok=r[0]&&(n(r[0].code)===n(c.code)||r[0].code.endsWith(c.code)||r[0].code.startsWith(c.code));
+  $('chk').textContent=ok?'Controllato: il codice generato si legge correttamente.':'Attenzione: il codice generato non si rilegge. Controlla numero e tipo.'}catch(e){console.error(e)}},350)}
+
+/* archivio */
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({cards,pend}));return true}catch(e){return false}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cards=s.cards||[];pend=s.pend||{}}catch(e){}
+const clean=c=>{const o={};for(const k of['name','code','format','color','note','fav','gs1','created','brand'])if(c[k]!==undefined)o[k]=c[k];return o};
+let pushing=false;
+async function push(){if(!remote||pushing)return;pushing=true;
+ for(const id of Object.keys(pend)){const v=pend[id],c=cards.find(x=>x.id===id);try{if(c)await remote.doc(id).set(clean(c));else await remote.doc(id).delete();if(pend[id]===v)delete pend[id]}catch(e){console.error(e);break}}
+ pushing=false;keep()}
+function touch(id){pend[id]=Date.now()+Math.random();const ok=keep();push();render();return ok}
+async function link(){if(!window.claude?.use)return;try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=u&&await u.id();if(!db||!id)return;
+ remote=db.collection('data/users/'+id);let first=true;
+ remote.onSnapshot(s=>{if(s.metadata?.fromCache)return;const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));
+  if(first){first=false;/* tessere salvate solo qui prima del collegamento */}
+  for(const i of Object.keys(pend)){const c=cards.find(x=>x.id===i);c?m.set(i,c):m.delete(i)}
+  cards=[...m.values()].filter(c=>FMT[c.format]&&typeof c.code==='string');recolor();keep();render();push()},e=>console.error(e))}catch(e){console.error(e)}}
+
+/* una volta sola: le tessere salvate prima prendono il colore del negozio */
+function recolor(){for(const c of cards)if(!c.brand){const h=shopCol(c.name);c.brand=1;if(h)c.color=h;pend[c.id]=1}}
+
+/* elenco */
+const lum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114},safe=h=>/^#[0-9a-f]{6}$/i.test(h)?h:COL[0];
+const paint=(el,c)=>{const h=safe(c);el.style.background=h;el.style.color=lum(h)>150?'#17130a':'#fff'};
+function render(){const q=$('q').value.trim().toLowerCase(),g=$('grid');$('q').hidden=cards.length<6;
+ const l=cards.filter(c=>c.name.toLowerCase().includes(q)||$('q').hidden).sort((a,b)=>!!b.fav-!!a.fav||a.name.localeCompare(b.name,'it'));
+ g.replaceChildren(...l.map(c=>{const b=document.createElement('button');b.className='card';b.innerHTML='<b></b><i aria-hidden="true"></i>'+(c.fav?'<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z"/></svg>':'');b.firstChild.textContent=c.name;paint(b,c.color);
+  try{b.querySelector('i').innerHTML=svg(c)}catch(e){}b.onclick=()=>show(c);return b}));
+ $('empty').hidden=cards.length>0;$('none').hidden=!cards.length||l.length>0}
+$('q').oninput=render;
+$('chips').append(...['Il Gigante','MediaWorld','Risparmio Casa','Altro negozio'].map((n,i)=>{const b=document.createElement('button');b.textContent=n;if(i<3)paint(b,SHOPS[n]);b.onclick=()=>scan(i<3?n:'');return b}));
+
+/* in cassa */
+let lock;async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+function show(c){cur=c;$('pname').textContent=c.name;paint($('ptop'),c.color);const ok=draw($('code'),c),lin=ok&&FMT[c.format][2]==='l';$('num').textContent=c.code.length<=40?c.code.replace(/\x1d/g,' '):'';$('pnote').textContent=c.note||'';$('rotB').hidden=!lin;$('rotB').textContent='Ruota e ingrandisci';if(!$('pay').open)$('pay').showModal();$('pay').scrollTop=0;wake()}
+$('rotB').onclick=()=>{$('rotB').textContent=$('code').classList.toggle('rot')?'Raddrizza':'Ruota e ingrandisci'};
+$('pay').addEventListener('close',()=>{lock?.release?.();lock=null});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('pay').open)wake();if(document.hidden)stop()});
+$('editB').onclick=()=>{$('pay').close();queue=[];form({...cur},true)};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* scansione */
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null}
+$('scan').addEventListener('close',stop);
+async function scan(n){preset=n||'';$('sname').textContent=n?'Scansiona '+n:'Scansiona';$('view').hidden=true;$('smsg').textContent='Apro la fotocamera…';$('scan').showModal();engine().catch(()=>{});
+ let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}catch(e){$('smsg').textContent='La scansione in diretta qui non è disponibile. Scatta una foto al codice: lo leggo da lì.';return}
+ if(!$('scan').open){s.getTracks().forEach(t=>t.stop());return}
+ stop();stream=s;const v=$('vid');v.srcObject=s;$('view').hidden=false;$('smsg').textContent='Inquadra il codice a barre o il QR della tessera.';await v.play().catch(()=>{});
+ const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+ while(stream===s){if(v.videoWidth){const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));cv.width=v.videoWidth*k;cv.height=v.videoHeight*k;x.drawImage(v,0,0,cv.width,cv.height);
+   try{const r=await read(x.getImageData(0,0,cv.width,cv.height),1);if(r[0]&&stream===s){navigator.vibrate?.(80);$('scan').close();queue=[];form({...r[0],name:preset});return}}catch(e){console.error(e);$('smsg').textContent='Il lettore non si è avviato. Scrivi il numero a mano.';return}}
+  await new Promise(r=>setTimeout(r,120))}}
+$('scanB').onclick=()=>scan('');$('shootB').onclick=()=>$('cam').click();$('pickB').onclick=()=>$('gal').click();
+$('impB').onclick=$('kB').onclick=()=>{preset='';$('gal').click()};
+$('typeB').onclick=()=>{const n=preset;$('scan').close();queue=[];form({code:'',format:'EAN-13',name:n})};
+for(const i of['cam','gal'])$(i).onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;stop();const n=fs.length===1?preset:'';
+ for(const d of['scan','menu'])if($(d).open)$(d).close();
+ queue=[];let dup=0;for(let k=0;k<fs.length;k++){toast('Leggo '+(k+1)+' di '+fs.length+'…');const r=await readFile(fs[k]);
+  if(!r.codes.length)queue.push({url:r.url,c:{code:'',format:'EAN-13',name:n},miss:true});
+  for(const c of r.codes)if(cards.some(x=>x.code===c.code&&x.format===c.format)||queue.some(x=>x.c.code===c.code&&x.c.format===c.format))dup++;else queue.push({url:r.url,c:{...c,name:n}})}
+ untoast();if(dup)toast(dup===1?'Una tessera era già salvata.':dup+' tessere erano già salvate.');qn=queue.length;next()};
+function next(){const x=queue[0];if(!x){if($('edit').open)$('edit').close();return}form(x.c,false,x)}
+
+/* modifica */
+$('ff').innerHTML=Object.entries(FMT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('shops').innerHTML=Object.keys(SHOPS).map(s=>`<option value="${s.replace('&','&amp;')}">`).join('');
+function sw(){const b=shopCol($('fn').value),l=[...new Set([b,col,...COL].filter(Boolean))];
+ $('sw').replaceChildren(...l.map((h,i)=>{const e=document.createElement('button');e.type='button';e.style.background=h;e.ariaLabel=h===b?'Colore del negozio':'Colore '+(i+1);e.ariaPressed=h===col;e.onclick=()=>{col=h;draft.touched=true;sw()};return e}))}
+const shopCol=n=>{const b=bare(n);return(KEYS.find(([k])=>b===k)||KEYS.find(([k])=>k.length>3&&b.startsWith(k))||[])[1]||null};
+function form(c,old,q){draft=c;draft.old=!!old;col=c.color||shopCol(c.name||'')||COL[(cards.length*3+3)%COL.length];
+ $('ename').textContent=old?'Modifica tessera':q&&qn>1?'Tessera '+(qn-queue.length+1)+' di '+qn:'Nuova tessera';
+ $('fn').value=c.name||'';$('fc').value=c.code;$('ff').value=c.format;$('fo').value=c.note||'';$('fv').checked=!!c.fav;$('delB').hidden=!old;$('skipB').hidden=!(q&&qn>1);$('saveB').textContent='Salva tessera';
+ $('shot').hidden=!q;if(q)$('shot').src=q.url;sw();verify(c);if(q?.miss)$('chk').textContent='In questa immagine non trovo un codice. Scrivi il numero o riprova con una foto più nitida.';
+ if(!$('edit').open)$('edit').showModal();$('edit').scrollTop=0}
+$('fn').oninput=()=>{draft.name=$('fn').value;const h=!draft.touched&&!draft.old&&shopCol(draft.name);if(h)col=h;sw()};
+$('fc').oninput=()=>{draft.code=$('fc').value.trim();delete draft.gs1;if(FMT[draft.format][2]==='l'&&!draft.kind){draft.format=guess(draft.code);$('ff').value=draft.format}verify(draft)};
+$('ff').onchange=()=>{draft.format=$('ff').value;draft.kind=true;verify(draft)};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('fn').value.trim(),d=draft;if(!n){$('fn').focus();return}
+ try{svg(d)}catch(x){$('chk').textContent='Numero e tipo di codice non vanno d\'accordo: correggili prima di salvare.';$('fc').focus();return}
+ const c={id:d.id||'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:n,code:d.code,format:d.format,color:col,note:$('fo').value.trim(),fav:$('fv').checked,created:d.created||Date.now(),brand:1};if(d.gs1)c.gs1=true;
+ cards=cards.filter(x=>x.id!==c.id).concat(c);const ok=touch(c.id);
+ if(!ok&&!remote)toast('Spazio non disponibile: la tessera potrebbe non restare salvata.');
+ if(queue.length){queue.shift();next();if(!queue.length)toast('Importazione completata.')}else{$('edit').close();if(!d.old)show(c)}};
+$('skipB').onclick=()=>{queue.shift();next()};$('edit').addEventListener('close',()=>{queue=[];draft=null;clearTimeout(vt)});
+$('delB').onclick=()=>{const c=cards.find(x=>x.id===draft.id);cards=cards.filter(x=>x!==c);touch(c.id);$('edit').close();toast('Tessera '+c.name+' eliminata.',()=>{cards.push(c);touch(c.id)})};
+let tt;function untoast(){clearTimeout(tt);const t=$('toast');if(t.matches(':popover-open'))t.hidePopover()}
+function toast(m,undo){untoast();const t=$('toast');t.firstChild.textContent=m;const b=t.lastChild;b.hidden=!undo;b.onclick=()=>{undo();untoast()};t.showPopover();tt=setTimeout(untoast,undo?7000:4000)}
+
+/* backup */
+$('menuB').onclick=()=>{$('bk').value=cards.length?JSON.stringify({tessere:cards.map(clean)}):'';$('bmsg').hidden=true;$('menu').showModal()};
+const bm=t=>{$('bmsg').hidden=false;$('bmsg').textContent=t};
+$('cpB').onclick=async()=>{if(!cards.length)return bm('Non ci sono ancora tessere da copiare.');const t=JSON.stringify({tessere:cards.map(clean)});$('bk').value=t;try{await navigator.clipboard.writeText(t);bm('Backup copiato.')}catch(e){$('bk').select();bm('Testo selezionato: copialo a mano.')}};
+$('rsB').onclick=()=>{let l;try{l=JSON.parse($('bk').value).tessere;if(!Array.isArray(l))throw 0}catch(e){return bm('Questo testo non è un backup valido.')}
+ let n=0;for(const x of l){if(!x||!FMT[x.format]||typeof x.code!=='string'||typeof x.name!=='string'||cards.some(c=>c.code===x.code&&c.format===x.format))continue;const c={...clean(x),color:safe(x.color),note:String(x.note||''),id:'t'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,6)};cards.push(c);pend[c.id]=1}
+ keep();push();render();bm(n===1?'Ripristinata una tessera.':'Ripristinate '+n+' tessere.')};
+
+/* un aggiornamento della pagina non perde la tessera in corso */
+const hot=window.claude?.hot;hot?.snapshot?.(()=>$('edit').open&&draft&&!queue.length?{d:{...draft,name:$('fn').value,note:$('fo').value,fav:$('fv').checked,color:col}}:{});
+hot?.ready?.(s=>{if(s?.d?.format)form(s.d,s.d.old)});
+recolor();keep();render();link();
+}</script></body></html>
