@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Portafoglio di tessere fedeltà dei supermercati e dei negozi. Si scansiona il codice a barre o il QR con fotocamera, foto o screenshot, si dà un nome, la scheda prende il colore del negozio, e in cassa si mostra il codice a tutto schermo. Importa più screenshot insieme, ad esempio da un'altra app. Schede colorate su fondo giallo. Loyalty card wallet, barcode wallet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tessere"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffd21f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c1806" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex">
-<script>navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script>
+<script>navigator.storage?.persist?.()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1c1806);--ink:light-dark(#17130a,#fff4c9);--panel:light-dark(#fffaf0,#2b2510);--btn:light-dark(#17130a,#ffd21f);--onbtn:light-dark(#ffd21f,#17130a);--line:light-dark(#17130a33,#fff4c940);--red:light-dark(#c4231a,#ff8a7d)}
@@ -244,4 +244,41 @@ $('rsB').onclick=()=>{let l;try{l=JSON.parse($('bk').value).tessere;if(!Array.is
 const hot=window.claude?.hot;hot?.snapshot?.(()=>$('edit').open&&draft&&!queue.length?{d:{...draft,name:$('fn').value,note:$('fo').value,fav:$('fv').checked,color:col}}:{});
 hot?.ready?.(s=>{if(s?.d?.format)form(s.d,s.d.old)});
 recolor();keep();render();link();
-}</script></body></html>
+}</script><style>
+html{overscroll-behavior-y:contain}
+#upd{position:fixed;z-index:5;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));margin:auto;max-width:480px;display:flex;align-items:center;gap:12px;background:#17130a;color:#fff4c9;border-radius:16px;padding:10px 10px 10px 18px;box-shadow:0 6px 20px #0005;font-weight:700}
+#upd span{flex:1}#upd button{background:#ffd21f;color:#17130a;min-height:44px}
+#ptr{position:fixed;z-index:4;left:0;right:0;top:env(safe-area-inset-top,0px);height:56px;display:grid;place-items:center;pointer-events:none;transform:translateY(-120%)}
+#ptr div{display:flex;align-items:center;gap:10px;background:#17130a;color:#fff4c9;border-radius:99px;padding:9px 18px;font-size:15px;font-weight:700}
+#ptr svg{width:20px;height:20px}#ptr.go svg{animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+#ver{margin-top:26px;font-size:14px;opacity:.75}
+</style>
+<div id="upd" role="status" hidden><span>È pronta una nuova versione</span><button>Aggiorna</button></div>
+<div id="ptr" aria-hidden="true"><div><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg><span></span></div></div>
+<script>{
+/* aggiornamenti: avviso quando c'è una versione nuova, e controllo trascinando in basso */
+const VER='24.12.2026 19:40',box=document.getElementById('upd'),ptr=document.getElementById('ptr'),say=t=>ptr.querySelector('span').textContent=t;
+const v=document.createElement('p');v.id='ver';v.textContent='Versione '+VER+'. Per cercare aggiornamenti trascina in basso l\'elenco delle tessere.';document.querySelector('#menu .in').append(v);
+let reg=null,asked=false;
+const ready=()=>{box.hidden=!(reg?.waiting&&navigator.serviceWorker.controller)};
+const apply=()=>{asked=true;box.querySelector('button').textContent='Aggiorno…';if(reg?.waiting)reg.waiting.postMessage('attiva');else location.reload()};
+box.querySelector('button').onclick=apply;
+const watch=w=>w?.addEventListener('statechange',ready);
+if(navigator.serviceWorker){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;ready();watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));r.update().catch(()=>{})}).catch(e=>console.error(e));
+ let last=Date.now();const look=()=>{if(!document.hidden&&Date.now()-last>60000){last=Date.now();reg?.update().catch(()=>{})}};
+ document.addEventListener('visibilitychange',look);setInterval(look,900000)}
+/* true: trovata e scaricata, false: nessuna, null: senza rete */
+async function check(){if(!reg)return null;if(reg.waiting)return true;try{await reg.update()}catch(e){return null}
+ const w=reg.installing;if(w)await new Promise(r=>{const f=()=>{if(w.state!=='installing')r()};w.addEventListener('statechange',f);f();setTimeout(r,20000)});ready();return!!reg.waiting}
+let y0=null,d=0,busy=false;const LIM=80;
+const put=p=>{ptr.style.transition=p===null?'transform .25s':'none';ptr.style.transform=p===null?'translateY(-120%)':'translateY('+(Math.min(p,LIM+20)*.55-56)+'px)'};
+addEventListener('touchstart',e=>{y0=!busy&&e.touches.length===1&&scrollY<=0&&!document.querySelector('dialog[open]')?e.touches[0].clientY:null;d=0},{passive:true});
+addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d<=0||scrollY>0){if(d<-5)y0=null;put(null);return}if(d>8&&e.cancelable)e.preventDefault();say(d>LIM?'Rilascia per aggiornare':'Trascina per aggiornare');ptr.querySelector('svg').style.transform='rotate('+d*2+'deg)';put(d)},{passive:false});
+const end=async()=>{if(y0===null)return;y0=null;if(d<=LIM){put(null);return}busy=true;ptr.querySelector('svg').style.transform='';ptr.classList.add('go');ptr.style.transition='transform .2s';ptr.style.transform='translateY(8px)';say('Cerco aggiornamenti…');
+ const r=await check();if(r){say('Aggiorno…');apply();setTimeout(()=>location.reload(),4000);return}
+ ptr.classList.remove('go');say(r===null?'Nessuna connessione':'Hai già l\'ultima versione');setTimeout(()=>{put(null);busy=false},1500)};
+addEventListener('touchend',end);addEventListener('touchcancel',()=>{y0=null;put(null)});
+}</script>
+</body></html>
